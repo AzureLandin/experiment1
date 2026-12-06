@@ -1,0 +1,29 @@
+{
+  "n_nodes_full": 582,
+  "n_edges_full": 928,
+  "n_nodes_A": 92,
+  "n_edges_A": 140,
+  "n_components_A": 1,
+  "n_platforms_A": 20,
+  "gates_A": [
+    12,
+    14,
+    16,
+    21,
+    22,
+    23,
+    24,
+    28,
+    29,
+    30,
+    38,
+    48,
+    62
+  ],
+  "n_gates_A": 13,
+  "max_diff_full_vs_A": 0.0,
+  "total_crime_A": 124.5,
+  "T0_km": 3.0,
+  "mm_to_km": 0.1,
+  "all_assertions_passed": true
+}

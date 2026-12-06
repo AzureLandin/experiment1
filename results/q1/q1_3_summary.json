@@ -1,0 +1,81 @@
+{
+  "m_min": 4,
+  "min_cover_sites": [
+    29,
+    40,
+    61,
+    92
+  ],
+  "recommended_m": 4,
+  "recommended_sites": [
+    29,
+    39,
+    48,
+    88
+  ],
+  "recommended_beta": 0.5,
+  "recommended_metrics": {
+    "n_covered": 92,
+    "coverage_pct": 100.0,
+    "Dmax": 2.968164415931166,
+    "weighted_time": 0.7036585845147021,
+    "edge_coverage_pct": 85.9281737024578,
+    "W_min": 1.6,
+    "W_max": 9.200000000000001,
+    "W_range": 7.600000000000001,
+    "W_std": 1.6748911656184313,
+    "W_cv": 0.322870586143312,
+    "L1_dev": 28.374999999999993,
+    "n_platforms": 24,
+    "n_connected": 24
+  },
+  "pcenter": {
+    "2": {
+      "m": 2,
+      "Dmax": 3.682185925,
+      "sites": [
+        29,
+        61
+      ],
+      "optimal": true
+    },
+    "3": {
+      "m": 3,
+      "Dmax": 3.601268778,
+      "sites": [
+        29,
+        40,
+        61
+      ],
+      "optimal": true
+    },
+    "4": {
+      "m": 4,
+      "Dmax": 2.708314152,
+      "sites": [
+        29,
+        40,
+        61,
+        92
+      ],
+      "optimal": true
+    },
+    "5": {
+      "m": 5,
+      "Dmax": 2.385372088,
+      "sites": [
+        22,
+        29,
+        40,
+        61,
+        92
+      ],
+      "optimal": true
+    }
+  },
+  "beta_list": [
+    0.7,
+    0.5,
+    0.3
+  ]
+}

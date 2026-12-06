@@ -1,0 +1,684 @@
+% !TEX program = xelatex
+% ============================================================
+%  全国大学生数学建模竞赛 (CUMCM) 论文
+%  模板来源: https://github.com/AzureLandin/MathModeling/tree/main/Latex模板
+%  编译方式: XeLaTeX
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ======================== 宏包加载 ========================
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\graphicspath{{../figures/q1/}}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=green!50!black,
+    urlcolor=blue!60!black
+}
+\usepackage{listings}
+\lstset{
+    basicstyle=\small\ttfamily,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red!70!black},
+    tabsize=4
+}
+
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=2em}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{bm}
+\usepackage{mathtools}
+
+% ======================== 字体设置（兼容 Windows 与 macOS） ========================
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont{SimSun}[BoldFont=SimHei, ItalicFont=KaiTi]
+  \setCJKsansfont{SimHei}
+  \setCJKmonofont{FangSong}
+  \setCJKfamilyfont{zhsong}{SimSun}[BoldFont=SimHei]
+  \setCJKfamilyfont{zhhei}{SimHei}[BoldFont=SimHei]
+  \setCJKfamilyfont{zhkai}{KaiTi}[BoldFont=SimHei]
+  \setCJKfamilyfont{zhfang}{FangSong}[BoldFont=SimHei]
+}{
+  \setCJKmainfont{Songti SC}[BoldFont=Heiti SC, ItalicFont=Kaiti SC]
+  \setCJKsansfont{Heiti SC}
+  \setCJKmonofont{STFangsong}
+  \setCJKfamilyfont{zhsong}{Songti SC}[BoldFont=Heiti SC]
+  \setCJKfamilyfont{zhhei}{Heiti SC}[BoldFont=Heiti SC]
+  \setCJKfamilyfont{zhkai}{Kaiti SC}[BoldFont=Heiti SC]
+  \setCJKfamilyfont{zhfang}{STFangsong}[BoldFont=Heiti SC]
+}
+\setmainfont{Times New Roman}
+
+% ======================== 编号格式 ========================
+\renewcommand{\thesection}{\chinese{section}、}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+
+% ======================== 标题格式 ========================
+\titleformat{\section}
+  {\centering\heiti\zihao{-3}\bfseries}
+  {\thesection}{0em}{}
+\titlespacing*{\section}{0pt}{1.5ex plus .5ex minus .2ex}{1.0ex plus .2ex}
+
+\titleformat{\subsection}
+  {\heiti\zihao{4}\bfseries}
+  {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{1.2ex plus .4ex minus .2ex}{0.8ex plus .2ex}
+
+\titleformat{\subsubsection}
+  {\heiti\zihao{-4}\bfseries}
+  {\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{1.0ex plus .3ex minus .1ex}{0.6ex plus .1ex}
+
+% ======================== 定理环境 ========================
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{assumption}{假设}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}{引理}[section]
+\newtheorem{proposition}{命题}[section]
+\newtheorem{corollary}{推论}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{注}[section]
+
+% ======================== 自定义命令 ========================
+\renewenvironment{abstract}
+  {\begin{center}\heiti\zihao{-3}摘\quad 要\end{center}\zihao{-4}\songti}
+  {\par\vspace{1em}}
+
+\newcommand{\keywords}[1]{%
+  \par\noindent\textbf{关键词：}#1}
+
+\newenvironment{symboltable}
+  {\begin{center}\zihao{5}\begin{tabular}{>{\centering\arraybackslash}p{3.2cm} p{8.2cm} >{\centering\arraybackslash}p{1.8cm}}
+  \toprule
+  \textbf{符号} & \textbf{含义} & \textbf{单位} \\
+  \midrule}
+  {\bottomrule\end{tabular}\end{center}}
+
+\newcommand{\step}[1]{\par\noindent\textbf{Step #1}\quad}
+
+% ============================================================
+\begin{document}
+\pagestyle{plain}
+
+\begin{center}
+{\zihao{-2}\heiti\bfseries 基于图论网络与多目标混合整数规划的交巡警服务平台设置与调度优化}
+\end{center}
+\vspace{0.8em}
+
+% ======================== 摘要 ========================
+\setcounter{page}{1}
+\pagenumbering{arabic}
+
+\begin{abstract}
+本文针对城市中心城区A交巡警服务平台的常态管辖划分、重大突发事件应急封锁及平台扩容选址问题，基于图论最短路径分析与多目标混合整数线性规划（MILP），构建了“\textbf{常态均衡划分 $\to$ 应急快速封锁 $\to$ 选址-分配联合扩容}”的递进式优化决策体系，并采用 HiGHS 精确求解器全部求得全局最优解（$\text{MIP Gap} = 0$）。
+
+\textbf{针对问题 1.1（现有 20 个平台管辖范围分配）：}首先通过 Dijkstra 算法与就近分配基线模型，揭示现有 20 个平台存在 6 个 3 分钟响应盲区（节点 29、28、61、39、92、38，最长出警时间 $5.7005\text{ min}$，节点 3 分钟覆盖率 $93.48\%$，路段里程 3 分钟覆盖率 $70.86\%$）及严重负荷不均（最忙 A20 为 $11.5$ 次/天，最闲 A10 仅 $1.6$ 次/天，极差 $9.9$，标准差 $2.830$）。鉴于全区有 $62/92$ 个节点处于多平台 3 分钟重叠覆盖区，本文建立\textbf{3 分钟不退化与单商品流（SCF）无飞地连通硬约束下的双目标均衡 MILP}，并对比总绝对偏差（$L_1$）与极差（Range）两种均衡口径。结果表明，推荐主方案（$L_1$ 口径 $\alpha=0.5$）在 20 个辖区 100\% 连通且节点/路段 3 分钟覆盖率零损失的前提下，仅以发案率加权平均出警时间微增 $0.0896\text{ min}$（约 $5.4\text{ s}$）为代价，使工作量 $L_1$ 偏差下降 \textbf{48.0\%}（$48.60 \to 25.25$），标准差下降 \textbf{33.4\%}（$2.830 \to 1.885$），且在 $\alpha \in [0.5, 0.9]$ 宽区间内解完全稳定。
+
+\textbf{针对问题 1.2（重大突发事件 13 个出入口全封锁调度）：}考虑“木桶效应”，以最小化最大到达时间为首要目标、最小化 13 路警车总行驶时间为次要目标，建立\textbf{字典序两阶段 0-1 整数规划模型}。求解发现，两阶段最优解同时达到理论最快全封锁时间 \textbf{$T_{\max}^* = 8.0155\text{ min}$}（瓶颈为平台 A7 $\to$ 出入口 29）与理论最小总耗时 \textbf{$46.1885\text{ min}$}，相比纯瓶颈指派节省总路程耗时 $24.74\text{ min}$，相比纯总耗时最小化提前 $2.48\text{ min}$ 完成封锁，两目标实现零权衡同步最优。此外，在不延长全封锁时间的前提下，通过留守警力重优化可将剩余 7 个留守平台的常态发案覆盖率由 $35.9\%$ 提升至 \textbf{44.3\%}；单平台失效鲁棒性检验进一步识别出 A10--A14 与 A7/A15 为核心瓶颈平台。
+
+\textbf{针对问题 1.3（新增 2--5 个平台的个数与位置决策）：}集合覆盖模型表明实现 A 区 92 个节点 100\% 3 分钟覆盖的最小新增平台数为 $m_{\min} = 4$。本文建立与问题 1.1 口径完全统一的\textbf{选址-分配联合多目标 MILP 模型}（包含 3 分钟不退化硬约束与全辖区 SCF 无飞地连通约束），遍历 $m \in \{2,3,4,5\}$ 求全局最优并开展边际收益与权重灵敏度分析。结果表明，$m=4$ 时各项指标出现显著拐点，推荐新增 \textbf{4 个平台}，分别设于节点 \textbf{29、39、48、88}。该方案实现全区 92 个节点 \textbf{100\% 3 分钟覆盖}（最大出警时间由 $5.701\text{ min}$ 降至 $2.968\text{ min}$）、路段里程 3 分钟覆盖率跃升至 \textbf{85.93\%}、24 个辖区 100\% 无飞地连通、工作量标准差降至 \textbf{1.675}（较现状降 $40.8\%$），且附带将 13 路口全封锁时间缩短至 $7.5866\text{ min}$；在 $\beta \in \{0.3,0.5,0.7\}$ 三组权重下推荐站址 100\% 锁定不变，具有极强稳健性。
+\end{abstract}
+
+\keywords{交巡警服务平台\quad 图论最短路径\quad 多目标混合整数线性规划\quad 单商品流连通约束\quad 瓶颈指派\quad 选址-分配优化}
+
+% ============================================================
+%  正文
+% ============================================================
+
+\section{问题重述}
+
+\subsection{问题背景}
+
+交巡警服务平台集刑事执法、治安管理、交通管理与服务群众四大职能于一体，是现代城市网格化警务防控体系的核心支点。由于每个交巡警服务平台的职能与警力配备基本相同，而城市警务资源又相对有限，如何在既定城市路网结构与治安发案空间分布下，科学划分各平台的常态管辖范围、高效制定重大突发事件下的应急封锁调度方案，并对薄弱区域实施精准扩容选址，是公安交管部门面临的典型运筹优化课题。
+
+\subsection{问题提出}
+
+已知某市中心城区 A 的交通网络拓扑、路口坐标（比例尺 $1:100{,}000$）、各路口日均发案率、现有 20 个交巡警服务平台位置以及 13 个进出城区交通要道位置，且警车通行速度恒定为 $60\text{ km/h}$。针对第一问，本文需要依次解决以下三个紧密耦合的子问题：
+
+\textbf{子问题 1.1（常态管辖范围分配）：}为 A 区现有 20 个交巡警服务平台合理划分管辖范围，使其在所管辖范围内出现突发事件时，尽量能在 3 分钟内有交巡警到达事发地，同时兼顾各平台间常态工作量的均衡与辖区空间连通性。
+
+\textbf{子问题 1.2（应急全封锁警力调度）：}当 A 区发生重大突发事件时，需调度全区 20 个交巡警服务平台的警力对 13 条进出要道实现快速全封锁（每个平台警力最多封锁一个路口），求合理的警力指派与行驶路径调度方案。
+
+\textbf{子问题 1.3（平台扩容个数与选址决策）：}针对现有交巡警服务平台工作量不均衡及局部出警时间过长的实际情况，拟在 A 区内再增加 2 至 5 个交巡警服务平台，综合评估不同新增数量下的收益与代价，确定需要增加平台的具体个数和节点位置。
+
+
+\section{问题分析}
+
+第一问的三个子问题围绕 A 区路网构成“\textbf{常态诊断与均衡划分 $\to$ 应急封锁调度 $\to$ 扩容选址联合优化}”的完整决策闭环，整体属于\textbf{图论网络分析与运筹组合优化}问题。
+
+\subsection{子问题 1.1 的分析}
+
+根据地图比例尺（$1\text{ mm} = 0.1\text{ km}$）与警车时速（$60\text{ km/h} = 1\text{ km/min}$），出警时间（min）在数值上严格等于路网最短路径长度（km），因此“3 分钟内到达”等价于路网距离不超过 $3.0\text{ km}$。通过图论最短路径计算与现状摸底发现：
+\begin{enumerate}[label=(\arabic*)]
+  \item 若仅按“就近分配”（图上 Voronoi 划分），全区 92 个节点中有 86 个可在 3 分钟内到达，仍有 6 个边缘节点超过 3 分钟（最长 $5.7005\text{ min}$）；同时各平台日均发案工作量冷热悬殊，最忙的 A20（$11.5$ 次/天）是最闲的 A10（$1.6$ 次/天）的 7 倍以上。
+  \item 统计重叠覆盖度发现，全区共有 \textbf{62 个节点（占 67.4\%）} 被至少 2 个平台在 3 分钟内同时覆盖（其中 45 个节点被 3--5 个平台覆盖）。这表明在不损失任何节点 3 分钟达标率的前提下，存在巨大的负荷调剂空间。
+  \item 实际警务网格化管理要求每个平台的辖区在路网上连成一片（杜绝跨区“飞地”）。因此，本文以就近分配为 Baseline，进一步建立融合\textbf{3 分钟不退化约束}、\textbf{单商品流（SCF）无飞地连通硬约束}与\textbf{双口径负载均衡（$L_1$ 偏差与极差 Range）}的多目标混合整数线性规划（MILP），并补充路段（边）级连续突发事件覆盖率检验。
+\end{enumerate}
+
+\subsection{子问题 1.2 的分析}
+
+将 20 个现有平台调度至 13 个出入口且每个平台最多封锁 1 个路口，本质上是不平衡二分图匹配（指派问题）。核心难点在于对“快速全封锁”的数学刻画：
+\begin{enumerate}[label=(\arabic*)]
+  \item 全区封锁完成的时刻取决于\textbf{最后到达目标路口的那辆警车}（木桶效应），故首要目标应为最小化最大到达时间 $T_{\max}$（瓶颈指派，Min-Max）。
+  \item 单纯 Min-Max 模型通常存在大量并列最优解，容易导致非瓶颈警车舍近求远。为此，本文采用\textbf{字典序两阶段优化}：第一阶段锁死全局最优全封锁时间 $T_{\max}^*$，第二阶段在 $d_{ik} \le T_{\max}^*$ 的可行域内最小化 13 辆警车的总行驶时间（Min-Sum）。
+  \item 进一步地，20 个平台出动 13 个后尚余 7 个留守城区，本文在同等 $T_{\max}^*$ 下对留守警力的常态发案覆盖进行重优化，并对单平台临时失效开展鲁棒性检验。
+\end{enumerate}
+
+\subsection{子问题 1.3 的分析}
+
+子问题 1.3 需同时回应题目明确指出的两大痛点——“\textbf{出警时间过长}”与“\textbf{工作量不均衡}”，并给出 $m \in \{2,3,4,5\}$ 中的最优新增个数及选址。若将选址与管辖分配割裂，或将 $m=4,5$ 的分配半径人为锁死在 p-中心极值（如 $2.708\text{ min}$），会过度压缩重叠调剂空间并损害工作量均衡；若放任原达标节点超时或忽略连通性，又会导致覆盖率倒退或出现“飞地”。
+
+因此，本文先由集合覆盖模型确定 3 分钟全覆盖的最小新增门槛 $m_{\min}=4$，再构建与问题 1.1 口径完全统一的\textbf{选址-分配联合多目标 MILP 模型}：当 $m \ge 4$ 时对全部节点施加题目真实的 $3.0\text{ min}$ 硬约束，当 $m < 4$ 时锁定原 86 个达标节点不退化，并统一施加 SCF 无飞地连通硬约束。对 $m=2,3,4,5$ 分别求全局最优后，结合边际收益拐点、权重灵敏度及全封锁附加收益科学敲定最终推荐方案。
+
+
+\section{模型假设}
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{道路通行假设：}警车严格沿附件 2 给出的城市交通路网双向行驶，且全程保持匀速 $v = 60\text{ km/h}$（即 $1\text{ km/min}$），不考虑信号灯等待、临时交通管制与路况拥堵。
+  \item \textbf{路段距离假设：}任意两相邻路口节点间的道路实际长度等于两节点平面坐标欧氏距离乘以比例尺换算系数 $0.1\text{ km/mm}$，且无实圆点的道路交叉处为立交桥，不能直接转向通行。
+  \item \textbf{警力同质与工作量度量假设：}所有现有及新增交巡警服务平台的职能、警力配备与单次处警能力完全相同，各路口的日均发案率（次/天）直接表征该路口的常态警务工作量。
+  \item \textbf{独立管辖与单一封锁假设：}常态下每个路口节点由且仅由一个交巡警服务平台负责管辖，且平台所在节点必须归本平台自辖；重大突发事件应急封锁时，每个平台警力最多前往封锁一个出入口。
+  \item \textbf{候选选址假设：}子问题 1.3 新增的交巡警服务平台均设置在 A 区现有 72 个非平台交通路口节点处，以充分发挥路口多向辐射的交通优势。
+\end{enumerate}
+
+
+\section{符号说明}
+
+\begin{symboltable}
+$G_A = (V_A, E_A)$ & A 区交通路网无向加权图，$|V_A|=92$，$|E_A|=140$ & — \\
+$P_0$ & A 区现有 20 个交巡警服务平台所在节点集合，$P_0=\{1,\dots,20\}$ & — \\
+$C$ & A 区 72 个候选新增平台节点集合，$C = V_A \setminus P_0 = \{21,\dots,92\}$ & — \\
+$K$ & A 区 13 个出入城区交通要道节点集合，$|K|=13$ & — \\
+$(x_u, y_u)$ & 路口节点 $u \in V_A$ 在地图上的平面坐标 & mm \\
+$w_{uv}$ & 相邻节点 $u,v$ 间路段的实际长度，$w_{uv}=0.1\sqrt{(x_u-x_v)^2+(y_u-y_v)^2}$ & km \\
+$d_{ij}$ & 节点 $i$ 到节点 $j$ 在 $G_A$ 上的最短路距离（数值上等于到达时间 $t_{ij}$） & km / min \\
+$r_j$ & 路口节点 $j \in V_A$ 的日均发案率，A 区总负荷 $R=\sum_{j \in V_A} r_j=124.5$ & 次/天 \\
+$T_0$ & 题目要求的目标快速出警时间阈值，$T_0=3.0$ & min \\
+$x_{ij} \in \{0,1\}$ & 0-1 决策变量，节点 $j$ 划归平台 $i$ 管辖时取 1，否则取 0 & — \\
+$y_{ik} \in \{0,1\}$ & 0-1 决策变量，应急封锁时平台 $i$ 封锁出入口 $k$ 取 1，否则取 0 & — \\
+$z_i \in \{0,1\}$ & 0-1 决策变量，节点 $i$ 设有平台时取 1（$\forall i \in P_0$ 固定 $z_i=1$） & — \\
+$f^i_{uv} \ge 0$ & 单商品流连通约束中平台 $i$ 沿有向边 $(u,v)$ 输送的虚拟流量 & — \\
+$W_i$ & 平台 $i$ 管辖范围内的总日均发案工作量，$W_i = \sum_{j \in V_A} r_j x_{ij}$ & 次/天 \\
+$\bar{W}_{n}$ & $n$ 个平台分担全区发案量的理想均值，$\bar{W}_n = R/n$ & 次/天 \\
+$T_{\max}$ & 重大突发事件中 13 个出入口全部完成封锁所需的总时间 & min \\
+\end{symboltable}
+
+
+\section{模型准备}
+
+\subsection{路网构建、单位换算与边界一致性验证}
+
+读取附件 2 的 5 张工作表进行数据预处理与一致性校验：全市共有 582 个路口节点与 928 条唯一无向道路（无缺失值、无自环、无重边）。其中，A 区包含节点标号 1 至 92（共 92 个节点）、内部道路 140 条，构成单个连通分量；现有 20 个平台（A1--A20）恰好位于节点 1--20；13 个出入口为 $\{12,14,16,21,22,23,24,28,29,30,38,48,62\}$，其中节点 12、14、16 原地已设平台。
+
+相邻路口 $(u,v) \in E_A$ 的实际道路长度及通行时间换算如下：
+\begin{equation}
+w_{uv} = 0.1 \times \sqrt{(x_u - x_v)^2 + (y_u - y_v)^2}\ (\text{km}), \qquad
+t_{uv} = \frac{w_{uv}}{60\text{ km/h}} \times 60 = w_{uv}\ (\text{min})
+\label{eq:unit}
+\end{equation}
+由此，节点 $i, j \in V_A$ 间的最短路距离 $d_{ij}$（km）在数值上严格等于最短出警时间 $t_{ij}$（min），3 分钟快速出警阈值即对应 $d_{ij} \le T_0 = 3.0\text{ km}$。
+
+考虑到 A 区与周边 C、D、E、F 四区存在 15 条跨区边界道路，本文利用 Dijkstra 算法分别在 A 区子图 $G_A$ 与全市完整路网 $G_{\text{full}}$ 上计算了 A 区全部 $92 \times 92$ 节点对的最短路径矩阵，测得两矩阵最大绝对误差为 \textbf{$0.0$}（$< 10^{-6}$）。这证明 A 区内部任意两点间均不存在经由邻区绕行的更短路径，后续第一问全部优化均可在 $G_A$ 上精确开展而无边界截断误差。
+
+\subsection{路段级连续突发事件覆盖判据}
+
+突发事件不仅可能发生在离散的交叉路口，还可能发生在路段中段。对任意路段 $e = (u,v) \in E_A$（长度为 $w_{uv}$），假设端点 $u$ 归属平台 $p$、端点 $v$ 归属平台 $q$，当事件发生在距 $u$ 为 $s \in [0, w_{uv}]$ 的点时，两平台到达该点的较短时间为 $\min(d_{p,u} + s,\ d_{q,v} + w_{uv} - s)$。该分段线性函数在路段上的极大值（最不利瓶颈点到达时间）为：
+\begin{equation}
+t_{\text{edge}}(u,v) = \max_{s \in [0, w_{uv}]} \min\big(d_{p,u} + s,\; d_{q,v} + w_{uv} - s\big) = \frac{d_{p,u} + d_{q,v} + w_{uv}}{2}
+\label{eq:edge_cover}
+\end{equation}
+当且仅当 $t_{\text{edge}}(u,v) \le T_0 = 3.0\text{ min}$ 时，整条路段任意位置均可在 3 分钟内获得响应。本文以满足该条件的路段总长度占 A 区路网总长度的百分比作为\textbf{路段里程 3 分钟覆盖率}，与节点 3 分钟覆盖率形成互补评估。
+
+\subsection{辖区无飞地连通的单商品流（SCF）充要条件}
+
+为保证每个平台 $i$ 所管辖的节点集合 $V_i = \{j \in V_A \mid x_{ij}=1\}$ 在 $G_A$ 中构成连通子图（无“飞地”），记平台 $i$ 的合法候选节点集为 $V(i)$，对 $V(i)$ 诱导子图中的每条无向边 $\{u,v\} \in E_A$ 引入一对非负连续流变量 $f^i_{uv}, f^i_{vu} \ge 0$。令已建平台 $i$（满足 $x_{ii}=z_i$）作为唯一流源，每个被分配给 $i$ 的非平台节点 $j \in V(i)\setminus\{i\}$ 恰好消耗 $1$ 单位虚拟流，且未分配给 $i$ 的节点不允许有流进入：
+\begin{align}
+\sum_{u \in N_i(j)} f^i_{uj} - \sum_{v \in N_i(j)} f^i_{jv} &= x_{ij}, && \forall j \in V(i) \setminus \{i\} \label{eq:scf_bal} \\
+\sum_{u \in N_i(j)} f^i_{uj} &\le (|V(i)| - 1)\, x_{ij}, && \forall j \in V(i) \setminus \{i\} \label{eq:scf_cap}
+\end{align}
+其中 $N_i(j) = \{u \in V(i) \mid \{u,j\} \in E_A\}$。若 $x_{ij}=0$，由式~\eqref{eq:scf_cap} 得入流为 $0$，再由式~\eqref{eq:scf_bal} 及非负性得所有出流亦为 $0$，故流仅在 $V_i$ 内部传输；若 $x_{ij}=1$，该节点消费的 $1$ 单位流必源自唯一流源 $i$ 且存在一条完全位于 $V_i$ 内的连通路径。因此，式~\eqref{eq:scf_bal}--\eqref{eq:scf_cap} 是各平台辖区无飞地连通的\textbf{线性充要条件}。
+
+
+\section{模型建立与求解}
+
+\subsection{子问题 1.1：A 区现有 20 个平台的管辖范围分配}
+
+\subsubsection{Baseline 模型与现状诊断}
+
+首先建立最短路径就近分配基线模型（Baseline），即最小化全区节点到达时间总和：
+\begin{equation}
+\min \sum_{i \in P_0} \sum_{j \in V_A} d_{ij} x_{ij}, \qquad \text{s.t.}\quad \sum_{i \in P_0} x_{ij} = 1\ (\forall j \in V_A),\quad x_{ij} \in \{0,1\}
+\label{eq:q11_base}
+\end{equation}
+计算表明，Baseline 下 20 个平台辖区自然连通，发案率加权平均出警时间为 $0.9093\text{ min}$，但暴露出两大突出问题：
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{存在 6 个 3 分钟响应盲区：}节点 29（$5.7005\text{ min}$，最近平台 A15）、28（$4.7518\text{ min}$，A15）、61（$4.1902\text{ min}$，A7）、39（$3.6822\text{ min}$，A2）、92（$3.6013\text{ min}$，A20）及 38（$3.4059\text{ min}$，A16）超出 3 分钟阈值；节点 3 分钟覆盖率为 $86/92 = 93.48\%$，140 条路段中有 16 条存在超 3 分钟瓶颈点，路段里程 3 分钟覆盖率仅为 $70.86\%$。
+  \item \textbf{平台工作量严重冷热不均：}全区总发案率 $R=124.5$ 次/天，理想均荷 $\bar{W}_{20}=6.225$ 次/天；但 Baseline 中 A20 负荷高达 $11.5$ 次/天（管辖 10 节点），A1 达 $10.3$ 次/天，而 A10 仅管辖自身 1 个节点（$1.6$ 次/天），A6 与 A14 亦仅 $2.5$ 次/天，极差高达 $9.9$，标准差达 $2.830$（变异系数 $\text{CV}=0.455$）。
+\end{enumerate}
+
+\subsubsection{拓展模型：3 分钟不退化与无飞地硬约束下的双口径均衡多目标 MILP}
+
+鉴于全区有 $62/92$ 个节点处于多平台 3 分钟重叠覆盖区，为每个节点 $j \in V_A$ 定义合法候选平台集合 $P(j)$：
+\begin{equation}
+P(j) = \begin{cases}
+\{i \in P_0 \mid d_{ij} \le T_0\}, & \text{若 } \min_{i \in P_0} d_{ij} \le T_0\ \text{（86 个达标节点）} \\
+\{\arg\min_{i \in P_0} d_{ij}\}, & \text{若 } \min_{i \in P_0} d_{ij} > T_0\ \text{（6 个超时节点锁定最近平台）}
+\end{cases}
+\label{eq:q11_pj}
+\end{equation}
+令平台 $i$ 的候选节点集 $V(i) = \{j \in V_A \mid i \in P(j)\}$，工作量 $W_i = \sum_{j \in V(i)} r_j x_{ij}$。为全面考察负载均衡机制，本文同时构建\textbf{方案 A（总绝对偏差 $L_1$ 口径）}与\textbf{方案 B（极差 Range 口径）}两类线性化多目标 MILP：
+
+\textbf{方案 A（$L_1$ 均衡 + 响应时间）：}引入非负偏差变量 $u_i \ge 0$ 线性化 $|W_i - \bar{W}_{20}|$，目标函数为：
+\begin{equation}
+\min\quad \alpha \cdot \frac{\sum_{i \in P_0} u_i}{R} + (1 - \alpha) \cdot \frac{\sum_{i \in P_0}\sum_{j \in V(i)} r_j d_{ij} x_{ij}}{R \cdot T_0}
+\label{eq:q11_obj_l1}
+\end{equation}
+\textbf{方案 B（极差均衡 + 响应时间）：}引入辅助变量 $W_{\max}, W_{\min}$ 表示最大与最小平台负荷，目标函数为：
+\begin{equation}
+\min\quad \alpha \cdot \frac{W_{\max} - W_{\min}}{\bar{W}_{20}} + (1 - \alpha) \cdot \frac{\sum_{i \in P_0}\sum_{j \in V(i)} r_j d_{ij} x_{ij}}{R \cdot T_0}
+\label{eq:q11_obj_range}
+\end{equation}
+两方案共享如下硬约束体系（$\alpha \in [0,1]$ 为均衡权重，当方案 B 取 $\alpha=1$ 时附带 $10^{-4}$ 微小时间项打破平局）：
+\begin{equation}
+\begin{cases}
+\sum_{i \in P(j)} x_{ij} = 1, & \forall j \in V_A \\
+x_{ii} = 1, & \forall i \in P_0 \\
+W_i - \bar{W}_{20} \le u_i,\quad \bar{W}_{20} - W_i \le u_i,\quad u_i \ge 0 & \text{（方案 A）} \\
+W_{\min} \le W_i \le W_{\max}, & \forall i \in P_0\ \text{（方案 B）} \\
+\text{式~\eqref{eq:scf_bal}--\eqref{eq:scf_cap}（SCF 无飞地连通硬约束）}, & \forall i \in P_0 \\
+x_{ij} \in \{0,1\},\quad f^i_{uv} \ge 0 &
+\end{cases}
+\label{eq:q11_cons}
+\end{equation}
+需要指出的是，节点 29 的最近平台为 A15，而 A15 的 3 分钟内邻居仅含 $\{15,31\}$，必须经由同样超时的节点 28（路径 $15 \to 28 \to 29$）方可连通；由于式~\eqref{eq:q11_pj} 同时将节点 28、29 归属 A15，SCF 连通约束严格可行。
+
+\subsubsection{模型求解与结果展示}
+
+采用 Python 中 \texttt{scipy.optimize.milp}（内置 HiGHS 求解器）对方案 A 与方案 B 在 $\alpha \in \{0, 0.1, \dots, 1.0\}$ 上共开展 22 次精确求解。全部 22 组解均在 $0.01\text{--}0.29\text{ s}$ 内求得全局最优解（$\text{MIP Gap}=0$），且经 \texttt{networkx.is\_connected} 逐一校验全部实现 $20/20$ 辖区连通（0 飞地）。代表性方案对比见表~\ref{tab:q11_summary}。
+
+\begin{table}[H]
+\centering
+\caption{子问题 1.1 不同划分方案核心指标对比（全部满足 20/20 无飞地连通）}
+\label{tab:q11_summary}
+\zihao{5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+方案 & $L_1$ 偏差 & 极差 $R_W$ & 标准差 $\sigma_W$ & 变异系数 CV & 加权出警时间(min) & 路段3分覆盖 \\
+\midrule
+Baseline（就近分配） & 48.60 & 9.90 & 2.830 & 0.455 & 0.9093 & 70.86\% \\
+\textbf{$L_1$ 口径 $\alpha=0.5$（主推）} & \textbf{25.25} & 8.90 & \textbf{1.885} & \textbf{0.303} & 0.9989 & 70.86\% \\
+$L_1$ 口径 $\alpha=1.0$ & 25.25 & 8.60 & 1.988 & 0.319 & 1.0859 & 69.96\% \\
+极差口径 $\alpha=0.5$（对照） & 35.25 & \textbf{6.90} & 2.044 & 0.328 & 0.9447 & 70.86\% \\
+极差口径 $\alpha=1.0$ & 35.40 & 6.90 & 2.153 & 0.346 & 1.0258 & 69.96\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+由表~\ref{tab:q11_summary} 可见，两种均衡口径各具侧重，均在保证节点 3 分钟覆盖率（$93.48\%$）与最大响应时间（$5.7005\text{ min}$）零退化的前提下大幅改善了负荷分布：
+\begin{itemize}
+  \item \textbf{主推方案（$L_1$ 口径 $\alpha=0.5$）：}仅以发案率加权平均出警时间微增 $0.0896\text{ min}$（约 $5.4\text{ s}$）为代价，路段里程覆盖率保持 $70.86\%$ 不降，而工作量 $L_1$ 偏差暴降 \textbf{48.0\%}（$48.60 \to 25.25$），标准差下降 \textbf{33.4\%}（$2.830 \to 1.885$）。尤为可贵的是，扫描发现 $\alpha \in [0.5, 0.9]$ 整个宽区间内该最优解\textbf{完全锁定不变}，参数稳健性极强。
+  \item \textbf{对照方案（极差口径 $\alpha=0.5$）：}可将极差从 $9.90$ 进一步压缩至 $6.90$（仅增加 $0.0354\text{ min}$ 加权时间），有效缓解 A20 等极端高负荷平台压力，但整体 $L_1$ 偏差（$35.25$）弱于方案 A。
+\end{itemize}
+
+图~\ref{fig:q11_partition} 与图~\ref{fig:q11_workload} 直观展示了各方案在 A 区路网上的无飞地分区效果、20 个平台负荷对比及双口径帕累托前沿，表~\ref{tab:q11_detail} 给出了主推方案（$L_1$ 口径 $\alpha=0.5$）各平台具体管辖节点清单。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{fig1_1_network_partition.png}
+\caption{A 区现有 20 个平台管辖范围路网划分对比（Baseline vs $L_1$ 均衡 vs 极差均衡）}
+\label{fig:q11_partition}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{fig1_1_workload_comparison.png}
+\caption{子问题 1.1 各平台日均发案工作量对比与双口径帕累托权衡曲线}
+\label{fig:q11_workload}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{子问题 1.1 主推方案（$L_1$ 口径 $\alpha=0.5$，无飞地）各平台管辖范围及负荷明细}
+\label{tab:q11_detail}
+\zihao{-5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{cccccc|cccccc}
+\toprule
+平台 & 节点数 & 负荷 & 最远(min) & 均值(min) & 管辖节点集合 & 平台 & 节点数 & 负荷 & 最远(min) & 均值(min) & 管辖节点集合 \\
+\midrule
+A1  & 7 & 7.6 & 1.64 & 0.88 & 1,68,69,71,72,73,74 & A11 & 3 & 4.6 & 1.64 & 0.85 & 11,26,27 \\
+A2  & 5 & 7.2 & 3.68 & 1.48 & 2,39,40,44,70 & A12 & 2 & 4.0 & 1.79 & 0.89 & 12,25 \\
+A3  & 6 & 6.4 & 2.27 & 1.53 & 3,54,55,65,66,67 & A13 & 5 & 8.5 & 2.71 & 1.30 & 13,21,22,23,24 \\
+A4  & 6 & 6.6 & 1.94 & 1.15 & 4,57,60,62,63,64 & A14 & 1 & 2.5 & 0.00 & 0.00 & 14 \\
+A5  & 4 & 5.8 & 1.17 & 0.63 & 5,49,50,53 & A15 & 4 & 6.4 & 5.70 & 3.36 & 15,28,29,31 \\
+A6  & 6 & 6.4 & 2.75 & 1.83 & 6,51,52,56,58,59 & A16 & 5 & 6.4 & 3.41 & 1.25 & 16,35,36,37,38 \\
+A7  & 4 & 6.5 & 4.19 & 1.52 & 7,30,48,61 & A17 & 4 & 7.0 & 1.79 & 0.91 & 17,41,42,43 \\
+A8  & 4 & 6.6 & 2.08 & 1.13 & 8,45,46,47 & A18 & 5 & 6.3 & 1.52 & 0.76 & 18,81,82,83,84 \\
+A9  & 4 & 6.7 & 1.77 & 0.88 & 9,32,33,34 & A19 & 7 & 6.9 & 1.79 & 0.95 & 19,75,76,77,78,79,80 \\
+A10 & 1 & 1.6 & 0.00 & 0.00 & 10 & A20 & 9 & 10.5 & 3.60 & 1.22 & 20,85--92 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+从表~\ref{tab:q11_detail} 可见，原本“吃不饱”的 A6（$2.5 \to 6.4$）、A19（$3.4 \to 6.9$）成功承接了周边 A5、A1、A20 释放的重叠节点，全区绝大多数平台负荷迅速向理想均值 $6.225$ 收敛；而 A10（1.6）、A14（2.5）受地理隔离与 3 分钟阈值限制无法接管周边节点，A20（10.5）与 6 个盲区节点则亟待在子问题 1.3 中通过增设平台从根本上解决。
+
+
+\subsection{子问题 1.2：重大突发事件 13 个出入口全封锁调度}
+
+\subsubsection{字典序两阶段优化模型与留守警力重优化}
+
+以 0-1 变量 $y_{ik} \in \{0,1\}$ 表示是否调度平台 $i \in P_0$ 封锁出入口 $k \in K$，建立字典序两阶段 0-1 整数规划：
+
+\textbf{阶段一（瓶颈指派，求全局最快全封锁时间 $T_{\max}^*$）：}
+\begin{equation}
+T_{\max}^* = \min T_{\max}, \qquad \text{s.t.}\quad
+\begin{cases}
+\sum_{i \in P_0} y_{ik} = 1, & \forall k \in K \\
+\sum_{k \in K} y_{ik} \le 1, & \forall i \in P_0 \\
+d_{ik} y_{ik} \le T_{\max}, & \forall i \in P_0,\ \forall k \in K \\
+y_{ik} \in \{0,1\} &
+\end{cases}
+\label{eq:q12_s1}
+\end{equation}
+
+\textbf{阶段二（锁定最优全封锁时间，最小化总调度耗时）：}在满足阶段一匹配约束的基础上，剔除所有 $d_{ik} > T_{\max}^*$ 的边（即强制 $y_{ik} = 0$ 若 $d_{ik} > T_{\max}^*$），求解：
+\begin{equation}
+\min \sum_{i \in P_0} \sum_{k \in K} d_{ik} y_{ik}
+\label{eq:q12_s2}
+\end{equation}
+
+\textbf{拓展：留守警力常态维稳重优化。}20 个平台出动 13 个后剩余 7 个留守城区。为在应急封锁期间最大化留守警力的常态治安兜底能力，可在阶段二约束基础上，以最大化留守平台常态工作量之和 $\sum_{i \in P_0} W_i \big(1 - \sum_{k \in K} y_{ik}\big)$ 为目标进行重优化对比。
+
+\subsubsection{求解结果与 13 条调度路径明细}
+
+利用 HiGHS 与匈牙利算法（\texttt{scipy.optimize.linear\_sum\_assignment}）交叉验证，三种模型的对比结果见表~\ref{tab:q12_compare}。
+
+\begin{table}[H]
+\centering
+\caption{子问题 1.2 应急全封锁调度模型对比}
+\label{tab:q12_compare}
+\zihao{5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+调度模型 & 全封锁完成时间 $T_{\max}$ (min) & 13 路总行驶耗时 (min) & 求解状态 \\
+\midrule
+纯瓶颈指派（Min-Max） & \textbf{8.0155} & 70.9284 & 全局最优 \\
+纯最小总耗时（Min-Sum） & 10.4932 & \textbf{46.1885} & 全局最优（LSA 一致） \\
+\textbf{字典序两阶段模型（推荐）} & \textbf{8.0155} & \textbf{46.1885} & \textbf{双目标同时全局最优} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+表~\ref{tab:q12_compare} 揭示了一个极为优雅的数学性质：最小总耗时理论下界（$46.1885\text{ min}$）本身即可在最快全封锁时间（$8.0155\text{ min}$）内达成，\textbf{两阶段模型同时击中了两个目标的理论最优值，不存在时效与总量的帕累托权衡}（即便将 $T_{\max}$ 放宽 5\% 或 10\%，总耗时也无法继续降低）。表~\ref{tab:q12_routes} 给出了推荐方案的全部 13 条警力指派与精确最短行驶路径，图~\ref{fig:q12_routes} 展示了全区封锁态势。
+
+\begin{table}[H]
+\centering
+\caption{子问题 1.2 推荐全封锁调度方案的 13 条精确行驶路径明细}
+\label{tab:q12_routes}
+\zihao{5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccc|ccccc}
+\toprule
+平台 & 目标口 & 耗时(min) & 边数 & 最短路径节点序列 & 平台 & 目标口 & 耗时(min) & 边数 & 最短路径节点序列 \\
+\midrule
+A12 & 12 & 0.0000 & 0 & $12$（原地封锁） & A15 & 28 & 4.7518 & 1 & $15 \to 28$ \\
+A16 & 14 & 6.7417 & 1 & $16 \to 14$ & \textbf{A7} & \textbf{29} & \textbf{8.0155} & 2 & $7 \to 30 \to 29$ \\
+A9  & 16 & 1.5325 & 3 & $9 \to 35 \to 36 \to 16$ & A8 & 30 & 3.0608 & 4 & $8 \to 33 \to 32 \to 7 \to 30$ \\
+A14 & 21 & 3.2650 & 1 & $14 \to 21$ & A2 & 38 & 3.9822 & 3 & $2 \to 40 \to 39 \to 38$ \\
+A10 & 22 & 7.7079 & 3 & $10 \to 26 \to 11 \to 22$ & A5 & 48 & 2.4758 & 2 & $5 \to 47 \to 48$ \\
+A13 & 23 & 0.5000 & 1 & $13 \to 23$ & A4 & 62 & 0.3500 & 1 & $4 \to 62$ \\
+A11 & 24 & 3.8053 & 2 & $11 \to 25 \to 24$ & \multicolumn{5}{c}{留守 7 平台：A1, A3, A6, A17, A18, A19, A20} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig1_2_blockade_routes.png}
+\caption{A 区重大突发事件 13 个出入口两阶段最优全封锁调度路径图}
+\label{fig:q12_routes}
+\end{figure}
+
+\subsubsection{深度分析与鲁棒性检验}
+
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{反直觉全局优化洞察：}出入口 12、14、16 原地均设有平台，但最优方案中仅有 A12 原地封锁，而 A14 前往封锁更偏远的 21 号口（$3.265\text{ min}$）、由 A16 接管 14 号口、A9 接管 16 号口。这说明全局调度通过“接力式补位”打破了“原地封锁必然最优”的局部直觉陷阱，有效缩短了整体封锁瓶颈。
+  \item \textbf{留守警力兜底提升：}默认两阶段方案中 7 个留守平台（A1、A3、A6、A17、A18、A19、A20）覆盖全区 $35.9\%$ 的常态发案率；按“优先留守高负荷核心平台”重优化后，在不增加 $T_{\max}^* = 8.0155\text{ min}$ 的前提下，留守平台变为 A2、A4、A5、A9、A18、A19、A20，常态发案覆盖率提升至 \textbf{44.3\%}。
+  \item \textbf{单平台失效鲁棒性检验：}逐一假设 13 个出动平台中任一平台临时不可用并重算全局最优 $T_{\max}^*$，结果发现：A2、A4、A5、A8、A9 中任一平台失效时，备用调度仍可维持 $T_{\max}^*=8.0155\text{ min}$（增幅 $0.0\text{ min}$）；A16 失效仅微增 $0.2587\text{ min}$；而 \textbf{A10--A14} 任一失效均会使全封锁时间延长 $1.9912\text{ min}$（升至 $10.0066\text{ min}$），\textbf{A7、A15} 失效会延长 $1.7603\text{ min}$（升至 $9.7757\text{ min}$），上述 7 个平台是 A 区应急封锁网络中的核心瓶颈节点，实战中应优先保障其备勤状态。
+\end{enumerate}
+
+
+\subsection{子问题 1.3：A 区新增 2--5 个平台的个数确定与选址优化}
+
+\subsubsection{最小 3 分钟全覆盖门槛与联合多目标 MILP 模型}
+
+首先建立集合覆盖模型求解实现 A 区全部 92 个节点 3 分钟内到达所需的最小新增平台数：求得 \textbf{$m_{\min} = 4$}（一组最小覆盖站址为 $\{29,40,61,92\}$）。进一步用二分法求解 p-中心模型，测得 $m=2,3,4,5$ 时的理论最小最大到达时间分别为 $3.6822$、$3.6013$、$2.7083$ 与 $2.3854\text{ min}$。
+
+为同步解决“出警超时”与“工作量不均衡”两大问题，并保持与子问题 1.1 完全一致的建模严谨度，本文建立\textbf{选址-分配联合多目标 MILP 模型}。设 $z_i \in \{0,1\}$ 表示节点 $i$ 是否建有平台（$\forall i \in P_0$ 固定 $z_i = 1$），新增数量约束为 $\sum_{i \in C} z_i = m$。对节点 $j \in V_A$，其合法可分配半径 $R(j,m)$ 采取如下\textbf{3 分钟不退化与放开调剂空间}口径：
+\begin{equation}
+R(j,m) = \begin{cases}
+T_0 = 3.0\text{ min}, & m \ge 4\ \text{（全部 92 节点统一 3 分钟硬约束）} \\
+T_0 = 3.0\text{ min}, & m < 4\ \text{且 } j \text{ 为原 86 个 3 分钟达标节点（禁止退化）} \\
+D_{\max}^{(p\text{-center})}(m), & m < 4\ \text{且 } j \in \{28,29,38,39,61,92\}
+\end{cases}
+\label{eq:q13_radius}
+\end{equation}
+记理想均荷 $\bar{W}_{20+m} = R/(20+m)$，引入辅助变量 $u_i \ge 0$ 线性化已建平台的工作量绝对偏差 $|W_i - \bar{W}_{20+m} z_i|$（当 $z_i=0$ 时 $W_i=0$，自动有 $u_i=0$），联合最小化归一化工作量偏差与发案率加权平均出警时间：
+\begin{equation}
+\min \quad \beta \cdot \frac{\sum_{i \in V_A} u_i}{L_{1,\text{base}}} + (1 - \beta) \cdot \frac{\frac{1}{R}\sum_{i \in V_A}\sum_{j \in V(i)} r_j d_{ij} x_{ij}}{T_{w,\text{base}}}
+\label{eq:q13_obj}
+\end{equation}
+\begin{equation}
+\text{s.t.}\quad
+\begin{cases}
+\sum_{i \in C} z_i = m,\qquad z_i = 1\ (\forall i \in P_0) \\
+\sum_{i: j \in V(i)} x_{ij} = 1\ (\forall j \in V_A),\qquad x_{ij} \le z_i,\qquad x_{ii} = z_i \\
+W_i - \bar{W}_{20+m} z_i \le u_i,\qquad \bar{W}_{20+m} z_i - W_i \le u_i,\qquad u_i \ge 0 \\
+\text{式~\eqref{eq:scf_bal}--\eqref{eq:scf_cap}（全部 } 20+m \text{ 个辖区 SCF 无飞地连通硬约束）} \\
+z_i, x_{ij} \in \{0,1\},\qquad f^i_{uv} \ge 0
+\end{cases}
+\label{eq:q13_cons}
+\end{equation}
+其中 $L_{1,\text{base}}=48.60$、$T_{w,\text{base}}=0.9093\text{ min}$ 为 Baseline 参考基准，主实验取均衡与时效并重权重 $\beta=0.5$，并对 $\beta \in \{0.3, 0.5, 0.7\}$ 做全量灵敏度检验。
+
+\subsubsection{求解结果与不同新增个数边际收益综合对比}
+
+HiGHS 求解器对全部 12 组（$m \in \{2,3,4,5\} \times \beta \in \{0.3,0.5,0.7\}$）联合 MILP 模型均在 $0.29\text{--}2.23\text{ s}$ 内求得全局最优解（$\text{MIP Gap}=0$），且全部通过 \texttt{nx.is\_connected} 校验（0 飞地）。表~\ref{tab:q13_summary} 汇总了 $\beta=0.5$ 下 $m=0,2,3,4,5$ 的全指标对比与对子问题 1.2 全封锁时间的附加收益。
+
+\begin{table}[H]
+\centering
+\caption{子问题 1.3 新增 $m=0,2,3,4,5$ 个平台综合指标对比（$\beta=0.5$，全部 0 飞地）}
+\label{tab:q13_summary}
+\zihao{-5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccccccc}
+\toprule
+$m$ & 推荐新增节点 & 节点覆盖 & 路段覆盖 & $D_{\max}$ & 加权时间 & $\sigma_W$ & 极差 & $L_1$偏差 & 连通辖区 & 全封锁$T_{\max}$ \\
+\midrule
+0 & — & 93.48\% & 70.86\% & 5.701 & 0.9093 & 2.830 & 9.9 & 48.60 & 20/20 & 8.0155 \\
+2 & 29, 60 & 95.65\% & 73.69\% & 3.682 & 0.8402 & 2.022 & 8.9 & 32.58 & 22/22 & 7.5866 \\
+3 & 29, 39, 60 & 97.83\% & 82.42\% & 3.601 & 0.7895 & 1.882 & 8.9 & 30.49 & 23/23 & 7.5866 \\
+\textbf{4} & \textbf{29, 39, 48, 88} & \textbf{100.0\%} & \textbf{85.93\%} & \textbf{2.968} & \textbf{0.7037} & \textbf{1.675} & \textbf{7.6} & \textbf{28.38} & \textbf{24/24} & \textbf{7.5866} \\
+5 & 29, 39, 48, 66, 88 & 100.0\% & 85.93\% & 2.968 & 0.6685 & 1.397 & 6.9 & 24.68 & 25/25 & 7.5866 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+观察表~\ref{tab:q13_summary} 与图~\ref{fig:q13_marginal}，各项核心指标随 $m$ 增大呈现\textbf{严格单调改善}，并在 \textbf{$m^* = 4$} 处呈现出清晰的边际收益拐点：
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{时效与覆盖跃迁（拐点最显著）：}$m=4$ 是实现全区 92 个节点 \textbf{100\% 3 分钟覆盖}的最小平台数，较 $m=3$ 将最大出警时间 $D_{\max}$ 从 $3.601\text{ min}$ 一举压降至 $2.968\text{ min}$，路段里程 3 分钟覆盖率跃升至 $85.93\%$，加权平均出警时间较现状降低 $22.6\%$（$0.9093 \to 0.7037\text{ min}$）；而当增至 $m=5$ 时，节点覆盖率、路段覆盖率及 $D_{\max}$ 均不再获得任何提升，加权时间仅微降 $0.035\text{ min}$。
+  \item \textbf{工作量均衡大幅改善：}$m=4$ 时 24 个平台全部无飞地连通，工作量标准差 $\sigma_W$ 较现状下降 \textbf{40.8\%}（$2.830 \to 1.675$），极差由 $9.9$ 降至 $7.6$，原本超载严重的 A20 负荷由 $11.5$ 大幅降至 $5.5$（新设于 88 号节点的新平台直接分担了东南部 6 个高发案路口）。
+  \item \textbf{应急封锁附加收益：}新增 4 个平台后，由于 29 号与 48 号均位于出入口要道，A 区 13 个出入口的全封锁时间附带缩短 $0.4289\text{ min}$（$8.0155 \to 7.5866\text{ min}$）。
+\end{enumerate}
+
+综合建设成本与边际收益，本文最终推荐在 A 区\textbf{新增 4 个交巡警服务平台}，分别设置在节点 \textbf{29、39、48、88}（若财政预算充裕且更侧重极致负载均衡，可考虑 $m=5$ 在 66 号节点增设第 5 个平台，将 $\sigma_W$ 进一步压低至 $1.397$、极差压至 $6.9$）。图~\ref{fig:q13_map} 与表~\ref{tab:q13_detail} 给出了推荐 $m^*=4$ 方案的新老平台空间分布与 24 个平台完整管辖明细。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{fig1_3_marginal_benefit.png}
+\caption{子问题 1.3 新增 $m=0,2,3,4,5$ 个平台多指标边际收益与拐点分析}
+\label{fig:q13_marginal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig1_3_new_platforms_map.png}
+\caption{推荐新增 4 个平台（节点 29、39、48、88）在 A 区路网上的无飞地管辖划分图}
+\label{fig:q13_map}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{推荐方案（$m^*=4$，新增节点 29、39、48、88）全区 24 个平台管辖范围及工作量明细}
+\label{tab:q13_detail}
+\zihao{-5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccc|ccccc}
+\toprule
+平台 & 节点数 & 负荷 & 最远(min) & 管辖节点集合 & 平台 & 节点数 & 负荷 & 最远(min) & 管辖节点集合 \\
+\midrule
+A1  & 9 & 9.2 & 1.62 & 1,67,68,69,71,73,74,75,78 & A13 & 5 & 8.5 & 2.71 & 13,21,22,23,24 \\
+A2  & 5 & 6.6 & 1.61 & 2,43,44,70,72 & A14 & 1 & 2.5 & 0.00 & 14 \\
+A3  & 5 & 5.6 & 2.27 & 3,54,55,65,66 & A15 & 2 & 3.7 & 2.97 & 15,31 \\
+A4  & 6 & 6.6 & 1.94 & 4,57,60,62,63,64 & A16 & 4 & 5.2 & 1.12 & 16,35,36,37 \\
+A5  & 6 & 6.9 & 2.08 & 5,49,50,52,53,56 & A17 & 3 & 5.3 & 0.98 & 17,41,42 \\
+A6  & 4 & 5.3 & 2.38 & 6,51,58,59 & A18 & 4 & 5.3 & 1.08 & 18,81,82,83 \\
+A7  & 3 & 5.5 & 1.28 & 7,32,47 & A19 & 5 & 5.3 & 1.43 & 19,76,77,79,80 \\
+A8  & 3 & 5.0 & 1.53 & 8,45,46 & A20 & 4 & 5.5 & 1.18 & 20,84,85,86 \\
+A9  & 3 & 5.2 & 1.26 & 9,33,34 & \textbf{新-29} & 2 & 2.7 & 0.95 & 28,29 \\
+A10 & 1 & 1.6 & 0.00 & 10 & \textbf{新-39} & 3 & 4.3 & 1.77 & 38,39,40 \\
+A11 & 3 & 4.6 & 1.64 & 11,26,27 & \textbf{新-48} & 3 & 4.1 & 2.90 & 30,48,61 \\
+A12 & 2 & 4.0 & 1.79 & 12,25 & \textbf{新-88} & 6 & 6.0 & 2.31 & 87,88,89,90,91,92 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsubsection{权重灵敏度检验}
+
+为检验推荐选址是否受主观权重影响，本文对比了均衡优先（$\beta=0.7$）、并重（$\beta=0.5$）与时效优先（$\beta=0.3$）三组权重下的全局最优解，结果如表~\ref{tab:q13_sens} 所示。
+
+\begin{table}[H]
+\centering
+\caption{子问题 1.3 目标权重灵敏度检验结果（全部 0 飞地，MIP Gap = 0）}
+\label{tab:q13_sens}
+\zihao{5}
+\begin{tabular}{ccccccc}
+\toprule
+$m$ & 权重 $\beta$ & 最优新增站址 & $D_{\max}$ (min) & 加权时间 (min) & $\sigma_W$ & 节点3分覆盖 \\
+\midrule
+\multirow{3}{*}{4} & 0.7（均衡优先） & \textbf{29, 39, 48, 88} & 2.968 & 0.7037 & 1.675 & 100.0\% \\
+                   & 0.5（并重主推） & \textbf{29, 39, 48, 88} & 2.968 & 0.7037 & 1.675 & 100.0\% \\
+                   & 0.3（时效优先） & \textbf{29, 39, 48, 88} & 2.900 & 0.6919 & 1.753 & 100.0\% \\
+\midrule
+\multirow{3}{*}{5} & 0.7（均衡优先） & \textbf{29, 39, 48, 66, 88} & 2.968 & 0.6685 & 1.397 & 100.0\% \\
+                   & 0.5（并重）     & \textbf{29, 39, 48, 66, 88} & 2.968 & 0.6685 & 1.397 & 100.0\% \\
+                   & 0.3（时效优先） & \textbf{29, 39, 48, 66, 88} & 2.968 & 0.6618 & 1.410 & 100.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{tab:q13_sens} 表明，无论偏好侧重均衡还是侧重时效，$m=4$ 的最优站址均 \textbf{100\% 锁定为 $\{29,39,48,88\}$}，$m=5$ 均 \textbf{100\% 锁定为 $\{29,39,48,66,88\}$}（在 $m=4$ 基础上严格嵌套递增）。这充分说明所求方案并非权重调参的偶然产物，而是由 A 区路网拓扑与发案空间分布决定的结构性全局最优解。
+
+
+\section{模型的评价与推广}
+
+\subsection{模型的优点}
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{精确全局最优，杜绝启发式随机误差：}全部常态划分、应急封锁与联合选址模型均被精确线性化为标准 MILP，依托 HiGHS 求解器在秒级内求得严格全局最优解（$\text{MIP Gap}=0$），结果完全可复现、说服力极强。
+  \item \textbf{空间连通性建模严谨且前后统一：}通过单商品流（SCF）线性充要条件，将“无飞地”作为硬约束同时贯彻于子问题 1.1 与 1.3，确保全部划分方案均符合真实城市网格化警务管理要求。
+  \item \textbf{多维度验证与贴近实战：}不仅评估离散路口覆盖，还拓展至连续路段里程覆盖；应急封锁中同时兼顾全封锁时间、总行驶耗时、留守警力兜底及单平台失效鲁棒性；选址决策经多组权重灵敏度检验表现出 100\% 站址稳定性。
+\end{enumerate}
+
+\subsection{模型的缺点}
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{静态匀速路网假设的局限：}模型假定各路段警车均以 $60\text{ km/h}$ 匀速双向通行，未显式刻画早晚高峰拥堵、单行道管制与交叉口信号延误对实际到达时间的动态影响。
+  \item \textbf{发案率时空波动未建模：}采用日均发案率衡量常态负荷，未考虑昼夜或工作日/节假日发案潮汐特征对警力动态班次调度的影响。
+\end{enumerate}
+
+\subsection{模型的推广}
+
+本文建立的“图论最短路 + 无飞地 SCF 多目标 MILP + 两阶段瓶颈调度”框架具有高度模块化与通用性：
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{向全市六区与动态路况推广：}只需将路网边权替换为随时间变化的实时行程时间矩阵 $t_{uv}(\tau)$，并引入有向图边权以刻画单行道与立交匝道，即可直接推广至全市六区平台合理性评估与跨区联合围堵问题。
+  \item \textbf{向通用应急设施选址推广：}本模型可直接迁移应用于城市消防站、120 急救中心、应急物资前置仓等要求“黄金响应时间 + 区域连片管辖 + 负荷均衡”的公共安全设施规划场景。
+\end{enumerate}
+
+
+% ======================== 参考文献 ========================
+\newpage
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{参考文献}
+
+\bibitem{ref1} 司守奎, 孙玺菁. 数学建模算法与应用[M]. 第 3 版. 北京: 国防工业出版社, 2021.
+
+\bibitem{ref2} 姜启源, 谢金星, 叶俊. 数学模型[M]. 第 5 版. 北京: 高等教育出版社, 2018.
+
+\bibitem{ref3} 运筹学教材编写组. 运筹学[M]. 第 5 版. 北京: 清华大学出版社, 2021.
+
+\bibitem{ref4} Daskin M S. Network and Discrete Location: Models, Algorithms, and Applications[M]. 2nd ed. Hoboken: John Wiley \& Sons, 2013.
+
+\bibitem{ref5} Shirabe T. Districting modeling with exact contiguity constraints[J]. Environment and Planning B: Planning and Design, 2009, 36(6): 1053--1066.
+
+\end{thebibliography}
+
+
+% ======================== 附录 ========================
+\newpage
+\appendix
+\renewcommand{\thesection}{附录 \Alph{section}}
+\renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\Alph{section}.\arabic{subsection}.\arabic{subsubsection}}
+\titleformat{\section}
+  {\centering\heiti\zihao{-3}\bfseries}
+  {\thesection}{1em}{}
+
+\section{支撑文件列表}
+
+\begin{table}[H]
+\centering
+\zihao{5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+文件路径 & 类型 & 说明 \\
+\midrule
+\texttt{src/data\_loader.py} & Python & 附件 2 数据读取、A 区路网构建与全源最短路校验 \\
+\texttt{src/exp\_q1\_1.py} & Python & 子问题 1.1 Baseline 与双口径无飞地均衡 MILP 求解 \\
+\texttt{src/exp\_q1\_2.py} & Python & 子问题 1.2 两阶段全封锁、留守重优化与鲁棒性检验 \\
+\texttt{src/exp\_q1\_3.py} & Python & 子问题 1.3 最小覆盖、p-中心与联合选址-分配 MILP \\
+\texttt{src/viz\_q1.py} & Python & 第一问 5 张 300 dpi 矢量级高清晰可视化图表生成 \\
+\texttt{results/q1/q1\_1\_recommended\_comparison.csv} & CSV & 子问题 1.1 Baseline 与双口径推荐方案明细对比 \\
+\texttt{results/q1/q1\_2\_recommended\_routes.csv} & CSV & 子问题 1.2 推荐方案 13 条完整行驶路径节点序列 \\
+\texttt{results/q1/q1\_3\_summary\_m2\_to\_m5.csv} & CSV & 子问题 1.3 新增 $m=0,2,3,4,5$ 综合指标对比表 \\
+\texttt{results/q1/q1\_3\_recommended\_detail.csv} & CSV & 子问题 1.3 推荐 $m^*=4$ 方案 24 平台管辖明细 \\
+\texttt{results/q1/report\_q1.md} & Markdown & 第一问完整实验验收报告与断言日志 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\end{document}

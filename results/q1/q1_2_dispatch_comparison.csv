@@ -1,0 +1,6 @@
+﻿scheme,Tmax_min,total_time_min,Tmax_increase,optimal,mip_gap
+Min-Max,8.0155,70.9284,0.0,1,0.0
+Min-Sum,10.4932,46.1885,2.4777,1,0.0
+Two-stage,8.0155,46.1885,0.0,1,0.0
+Relax +5%,8.0155,46.1885,0.0,,
+Relax +10%,8.2742,46.1885,0.2587,,
